@@ -1,0 +1,185 @@
+{
+  "name": "us-productivity",
+  "title": "US Labor Productivity, Pay and Unit Labor Costs since 1947",
+  "description": "Since 1973 output per hour in the US business sector has risen by 168% but real hourly compensation by only 66%, while until 1973 the two grew almost in step. Quarterly indexes of labor productivity, hourly compensation, real hourly compensation and unit labor costs for the nonfarm business sector since 1947, from the Bureau of Labor Statistics. Updated monthly.",
+  "licenses": [
+    {
+      "name": "US-PD",
+      "path": "https://www.bls.gov/opub/copyright-information.htm",
+      "title": "Public domain: a work of the US federal government (Bureau of Labor Statistics); BLS asks to be cited"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Bureau of Labor Statistics, Productivity and Costs, nonfarm business sector (series PRS85006093, PRS85006103, PRS85006153, PRS85006113)",
+      "path": "https://www.bls.gov/productivity/"
+    },
+    {
+      "title": "BLS public data API (v1)",
+      "path": "https://api.bls.gov/publicAPI/v1/timeseries/data/"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml"
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "productivity",
+      "path": "data/productivity.csv",
+      "title": "Nonfarm business sector productivity and costs, quarterly indexes (2017 = 100)",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "quarter"
+        ],
+        "fields": [
+          {
+            "name": "quarter",
+            "type": "string",
+            "description": "Quarter, YYYY-Qn."
+          },
+          {
+            "name": "output_per_hour",
+            "type": "number",
+            "description": "Labor productivity: real output per hour worked of all persons, nonfarm business sector, index 2017 = 100, seasonally adjusted."
+          },
+          {
+            "name": "hourly_compensation",
+            "type": "number",
+            "description": "Hourly compensation (wages, salaries and benefits) in current dollars, index 2017 = 100."
+          },
+          {
+            "name": "real_hourly_compensation",
+            "type": "number",
+            "description": "Hourly compensation adjusted for consumer prices, index 2017 = 100."
+          },
+          {
+            "name": "unit_labor_costs",
+            "type": "number",
+            "description": "Unit labor costs: compensation per unit of output, index 2017 = 100."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "pay-gap",
+      "title": "Since 1973 US productivity has grown far faster than real pay",
+      "description": "Output per hour and real hourly compensation in the US nonfarm business sector, index 1947 = 100, quarterly (Bureau of Labor Statistics). Real compensation is deflated by consumer prices, output by business output prices.",
+      "resources": [
+        "productivity"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "calculate": "toDate(substring(datum.quarter, 0, 4) + '-' + (3 * toNumber(substring(datum.quarter, 6, 7)) - 2) + '-01')",
+            "as": "q"
+          },
+          {
+            "fold": [
+              "output_per_hour",
+              "real_hourly_compensation"
+            ],
+            "as": [
+              "k",
+              "v"
+            ]
+          },
+          {
+            "calculate": "toNumber(datum.v)",
+            "as": "val"
+          },
+          {
+            "window": [
+              {
+                "op": "first_value",
+                "field": "val",
+                "as": "base"
+              }
+            ],
+            "groupby": [
+              "k"
+            ],
+            "sort": [
+              {
+                "field": "q"
+              }
+            ],
+            "frame": [
+              null,
+              null
+            ]
+          },
+          {
+            "calculate": "100 * datum.val / datum.base",
+            "as": "idx"
+          },
+          {
+            "calculate": "datum.k == 'output_per_hour' ? 'Output per hour' : 'Real hourly compensation'",
+            "as": "Series"
+          }
+        ],
+        "mark": {
+          "type": "line",
+          "strokeWidth": 2
+        },
+        "encoding": {
+          "x": {
+            "field": "q",
+            "type": "temporal",
+            "axis": {
+              "title": null,
+              "format": "%Y",
+              "tickCount": 9
+            }
+          },
+          "y": {
+            "field": "idx",
+            "type": "quantitative",
+            "axis": {
+              "title": "Index, 1947 = 100"
+            }
+          },
+          "color": {
+            "field": "Series",
+            "type": "nominal",
+            "title": null,
+            "scale": {
+              "domain": [
+                "Output per hour",
+                "Real hourly compensation"
+              ],
+              "range": [
+                "#111827",
+                "#c2410c"
+              ]
+            }
+          },
+          "tooltip": [
+            {
+              "field": "quarter",
+              "title": "Quarter"
+            },
+            {
+              "field": "Series"
+            },
+            {
+              "field": "idx",
+              "type": "quantitative",
+              "format": ".0f",
+              "title": "Index (1947 = 100)"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
