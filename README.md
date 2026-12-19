@@ -1,4 +1,4 @@
-Since 1973 output per hour in the US business sector has risen by 168%, but real hourly compensation, what workers are paid including benefits and adjusted for consumer prices, has risen by only 66%. Until then the two grew almost in step: from 1947 to 1973 productivity grew 2.7% a year and real pay 2.5%. This dataset gives the Bureau of Labor Statistics' quarterly indexes of labor productivity, hourly compensation, real hourly compensation and unit labor costs for the nonfarm business sector since 1947.
+Since 1973 output per hour in the US nonfarm business sector has risen by 168%, but real hourly compensation, what workers are paid including benefits and adjusted for consumer prices, has risen by only 66%. Until then the two grew almost in step: from 1947 to 1973 productivity grew 2.7% a year and real pay 2.5%. This dataset gives the Bureau of Labor Statistics' quarterly indexes of labor productivity, hourly compensation, real hourly compensation and unit labor costs for the nonfarm business sector since 1947.
 
 ## What stands out
 

@@ -1,7 +1,7 @@
 {
   "name": "us-productivity",
   "title": "US Labor Productivity, Pay and Unit Labor Costs since 1947",
-  "description": "Since 1973 output per hour in the US business sector has risen by 168% but real hourly compensation by only 66%, while until 1973 the two grew almost in step. Quarterly indexes of labor productivity, hourly compensation, real hourly compensation and unit labor costs for the nonfarm business sector since 1947, from the Bureau of Labor Statistics. Updated monthly.",
+  "description": "Since 1973 output per hour in the US nonfarm business sector has risen by 168% but real hourly compensation by only 66%, while until 1973 the two grew almost in step. Quarterly indexes of labor productivity, hourly compensation, real hourly compensation and unit labor costs for the nonfarm business sector since 1947, from the Bureau of Labor Statistics. Updated monthly.",
   "licenses": [
     {
       "name": "US-PD",
@@ -80,7 +80,7 @@
         "height": 320,
         "transform": [
           {
-            "calculate": "toDate(substring(datum.quarter, 0, 4) + '-' + (3 * toNumber(substring(datum.quarter, 6, 7)) - 2) + '-01')",
+            "calculate": "datetime(toNumber(substring(datum.quarter, 0, 4)), 3 * toNumber(substring(datum.quarter, 6, 7)) - 3, 1)",
             "as": "q"
           },
           {
